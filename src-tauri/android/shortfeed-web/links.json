@@ -1,0 +1,21 @@
+{
+  "activeSourceId": "demo-local",
+  "sources": [
+    {
+      "id": "demo-local",
+      "name": "bad.news 短视频",
+      "enabled": true,
+      "url": "https://bad.news/api/porn-short",
+      "method": "GET",
+      "headers": { "Accept": "application/json" },
+      "maps": {
+        "listPath": "data",
+        "videoPaths": ["definitionURL", "definitionurl", "url", "video_url", "download_url", "preview_mp4"],
+        "coverPaths": ["cover", "coverUrl", "cover_small", "image", "imageUrl"],
+        "titlePaths": ["title", "name", "jp_title"],
+        "nextPagePath": "next_page"
+      },
+      "note": "字段映射可按「测试」返回的真实 JSON 调整；请仅接入自有或已授权的合规内容源"
+    }
+  ]
+}

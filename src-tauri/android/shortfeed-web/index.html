@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>短视频刷流</title>
+<link rel="stylesheet" href="style.css">
+<script src="bridge.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">短视频刷流</div>
+    <nav class="tabs">
+      <button id="tab-feed" class="tab active" type="button">刷视频</button>
+      <button id="tab-admin" class="tab" type="button">后台管理</button>
+    </nav>
+  </header>
+
+  <main id="view-feed" class="view active">
+    <div class="feed-toolbar">
+      <span id="current-source" class="source-label">未选择链接</span>
+      <div class="toolbar-actions">
+        <button id="btn-refresh" class="mini primary-mini" type="button">重新拉取</button>
+        <button id="btn-goto-admin" class="mini" type="button">改链接</button>
+      </div>
+    </div>
+
+    <div id="feed-stage" class="feed-stage">
+      <div id="feed-card" class="feed-card">
+        <video id="player" playsinline webkit-playsinline loop preload="metadata"></video>
+        <div id="cover" class="cover"></div>
+
+        <div id="feed-empty" class="overlay-info">
+          <div class="empty-title">准备就绪</div>
+          <p>点击「重新拉取」加载当前链接，或到「后台管理」新增 / 修改链接。</p>
+          <button id="btn-empty-load" class="primary" type="button">重新拉取</button>
+        </div>
+        <div id="feed-error" class="overlay-info hidden">
+          <div class="err-title">加载失败</div>
+          <pre id="err-detail"></pre>
+          <div class="err-actions">
+            <button id="btn-retry" class="primary" type="button">重试</button>
+            <button id="btn-err-admin" type="button">检查链接配置</button>
+          </div>
+        </div>
+
+        <div class="side-actions">
+          <button id="btn-like" class="round" title="点赞" type="button">♥</button>
+          <button id="btn-fav" class="round" title="收藏" type="button">★</button>
+          <button id="btn-mute" class="round" title="静音切换" type="button">🔇</button>
+        </div>
+
+        <div class="bottom-info">
+          <div id="video-title" class="video-title"></div>
+          <div id="video-meta" class="video-meta"></div>
+          <div class="progress"><div id="progress-bar" class="progress-bar"></div></div>
+        </div>
+
+        <div class="nav-layer">
+          <button id="btn-prev" class="nav-btn" type="button">▲ 上一条</button>
+          <button id="btn-next" class="nav-btn" type="button">▼ 下一条</button>
+        </div>
+      </div>
+    </div>
+    <div id="feed-status" class="feed-status">当前 0 / 0</div>
+  </main>
+
+  <main id="view-admin" class="view">
+    <div class="admin">
+      <div class="admin-head">
+        <div>
+          <h2>链接管理后台</h2>
+          <p class="hint">可新增、编辑、启停、设为当前、测试与导出 JSON；配置保存在本机，启动时不自动请求任何外部链接。</p>
+        </div>
+        <div class="admin-actions">
+          <button id="btn-save" class="primary" type="button">保存配置</button>
+          <button id="btn-export" type="button">导出 JSON</button>
+          <button id="btn-legacy" type="button">原插件首页</button>
+        </div>
+      </div>
+
+      <div class="notice">链接与字段映射由使用者自行配置并自行承担合规责任；本工具不含任何站点专用解析、鉴权绕过或签名逻辑。</div>
+
+      <section class="panel">
+        <h3>已配置链接</h3>
+        <div id="source-list" class="source-list"></div>
+      </section>
+
+      <section class="panel">
+        <h3 id="form-title">新增链接</h3>
+        <div class="form-grid">
+          <label>名称<input id="f-name" type="text" placeholder="例如：我的视频源"></label>
+          <label>完整链接<input id="f-url" type="text" placeholder="https://example.com/api/v1/short"></label>
+          <label>请求方法
+            <select id="f-method"><option>GET</option><option>POST</option></select>
+          </label>
+          <label>列表字段路径<input id="f-list" type="text" value="data" placeholder="data / items / 留空表示根数组"></label>
+          <label>视频地址候选字段（逗号分隔）<input id="f-video" type="text" value="definitionURL,definitionurl,url,video_url,download_url,preview_mp4"></label>
+          <label>封面候选字段<input id="f-cover" type="text" value="cover,coverUrl,cover_small,image,imageUrl"></label>
+          <label>标题候选字段<input id="f-title" type="text" value="title,name,jp_title"></label>
+          <label>下一页字段路径（可选）<input id="f-next" type="text" placeholder="例如：next_page"></label>
+          <label>请求头（JSON，可选）<textarea id="f-headers" rows="2" placeholder='{"Accept":"application/json"}'></textarea></label>
+          <label class="full">备注<textarea id="f-note" rows="2" placeholder="记录链接规则或字段说明"></textarea></label>
+        </div>
+        <div class="form-actions">
+          <button id="btn-submit" class="primary" type="button">添加链接</button>
+          <button id="btn-cancel-edit" type="button" class="hidden">取消编辑</button>
+          <span id="form-msg" class="form-msg"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>响应测试器 <span class="hint-inline">（点某条链接的「测试」，查看真实响应后再模仿修改字段）</span></h3>
+        <pre id="test-output" class="test-output">尚未测试</pre>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
